@@ -7,13 +7,8 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# Add any project specific keep options here:
+# react-native-reanimated
+-keep class com.swmansion.reanimated.** { *; }
+-keep class com.facebook.react.turbomodule.** { *; }
 
-# React Native
--keep class com.facebook.hermes.unicode.** { *; }
--keep class com.facebook.jni.** { *; }
--keep class com.swmansion.** { *; }
--keep class com.facebook.react.** { *; }
--dontwarn com.facebook.react.**
--keep class okhttp3.** { *; }
--dontwarn okhttp3.**
+# Add any project specific keep options here:
