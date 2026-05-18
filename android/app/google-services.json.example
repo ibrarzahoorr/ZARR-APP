@@ -1,0 +1,16 @@
+{
+  "_comment": "Replace this with your actual google-services.json from Firebase Console",
+  "project_info": {
+    "project_number": "YOUR_PROJECT_NUMBER",
+    "project_id": "zarr-app",
+    "storage_bucket": "zarr-app.appspot.com"
+  },
+  "client": [{
+    "client_info": {
+      "mobilesdk_app_id": "YOUR_APP_ID",
+      "android_client_info": {
+        "package_name": "com.zarr.app"
+      }
+    }
+  }]
+}
