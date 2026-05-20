@@ -4,9 +4,9 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
-  FlatList,
   StyleSheet,
   Dimensions,
+  SafeAreaView,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {DrawerContentComponentProps} from '@react-navigation/drawer';
@@ -27,14 +27,14 @@ const CATEGORY_TABS: CategoryTab[] = ['Women', 'Men', 'Kids', 'Sale', 'Brands'];
 const SUBCATEGORIES: Record<CategoryTab, Subcategory[]> = {
   Women: [
     {label: 'Ready To Wear', handle: 'women-ready-to-wear'},
-    {label: 'Unstitched', handle: 'women-unstitched'},
-    {label: 'Footwear', handle: 'women-footwear'},
-    {label: 'Fragrances', handle: 'women-fragrances'},
-    {label: 'Beauty', handle: 'women-beauty'},
     {label: 'Western', handle: 'women-western'},
+    {label: 'Unstitched', handle: 'women-unstitched'},
     {label: 'Loungewear', handle: 'women-loungewear'},
+    {label: 'Footwear', handle: 'women-footwear'},
     {label: 'Modest Wear', handle: 'women-modest-wear'},
+    {label: 'Fragrances', handle: 'women-fragrances'},
     {label: 'Accessories', handle: 'women-accessories'},
+    {label: 'Beauty', handle: 'women-beauty'},
   ],
   Men: [
     {label: 'Western', handle: 'men-western'},
@@ -81,8 +81,11 @@ const SUBCATEGORIES: Record<CategoryTab, Subcategory[]> = {
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 const NUM_COLUMNS = 2;
-const CARD_GAP = 10;
-const CARD_WIDTH = (SCREEN_WIDTH - spacing.md * 2 - CARD_GAP) / NUM_COLUMNS;
+const CARD_GAP = 12;
+// 80% width for the drawer is standard, so let's calculate based on drawer width. We assume approx 85% of screen.
+const DRAWER_WIDTH = SCREEN_WIDTH * 0.85; // Default expo drawer width is usually % of screen or ~320. Let's just use generic calculation.
+// But we are in a Drawer so we should use standard padding.
+const CARD_WIDTH = '48%';
 
 // ── Component ──
 
@@ -99,121 +102,261 @@ const DrawerMenu: React.FC<DrawerContentComponentProps> = ({navigation}) => {
     });
   };
 
-  const renderItem = ({item}: {item: Subcategory}) => (
-    <TouchableOpacity
-      style={styles.subcategoryCard}
-      onPress={() => handleSubcategoryPress(item)}
-      activeOpacity={0.7}>
-      <Text style={styles.subcategoryText}>{item.label}</Text>
-    </TouchableOpacity>
-  );
-
   return (
-    <View style={styles.container}>
-      {/* Close button */}
-      <View style={styles.closeRow}>
-        <TouchableOpacity
-          onPress={() => navigation.closeDrawer()}
-          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-          <Ionicons name="close-outline" size={28} color={colors.text} />
-        </TouchableOpacity>
-      </View>
-
-      {/* Category Tabs */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.tabsContainer}
-      >
-        {CATEGORY_TABS.map(tab => (
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        {/* Header */}
+        <View style={styles.header}>
+          <View style={styles.headerLeftSpacer} />
+          <View style={styles.logoContainer}>
+            <Text style={styles.logoIcon}>//</Text>
+            <Text style={styles.logoText}>ZARR</Text>
+          </View>
           <TouchableOpacity
-            key={tab}
-            style={styles.tab}
-            onPress={() => setActiveTab(tab)}>
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === tab && styles.tabTextActive,
-              ]}>
-              {tab}
-            </Text>
-            {activeTab === tab && <View style={styles.tabUnderline} />}
+            onPress={() => navigation.closeDrawer()}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+            <Ionicons name="close-outline" size={28} color={colors.black} />
           </TouchableOpacity>
-        ))}
-      </ScrollView>
+        </View>
 
-      {/* Subcategory Grid */}
-      <FlatList
-        data={SUBCATEGORIES[activeTab]}
-        keyExtractor={item => item.handle}
-        renderItem={renderItem}
-        numColumns={NUM_COLUMNS}
-        columnWrapperStyle={styles.row}
-        contentContainerStyle={styles.gridContent}
-        showsVerticalScrollIndicator={false}
-      />
-    </View>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+          
+          {/* Category Tabs */}
+          <View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.tabsContainer}
+            >
+              {CATEGORY_TABS.map(tab => {
+                const isSale = tab === 'Sale';
+                return (
+                  <TouchableOpacity
+                    key={tab}
+                    style={styles.tab}
+                    onPress={() => setActiveTab(tab)}>
+                    <Text
+                      style={[
+                        styles.tabText,
+                        activeTab === tab && styles.tabTextActive,
+                        isSale && styles.tabTextSale,
+                      ]}>
+                      {tab}
+                    </Text>
+                    {activeTab === tab ? (
+                      <View style={styles.tabUnderline} />
+                    ) : (
+                      <View style={styles.tabUnderlineHidden} />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+            <View style={styles.tabBorderBottom} />
+          </View>
+
+          {/* Subcategory Grid */}
+          <View style={styles.gridContent}>
+            {SUBCATEGORIES[activeTab].map((item, index) => (
+              <TouchableOpacity
+                key={item.handle}
+                style={styles.subcategoryCard}
+                onPress={() => handleSubcategoryPress(item)}
+                activeOpacity={0.7}>
+                <Text style={styles.subcategoryText}>{item.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <View style={styles.separator} />
+
+          {/* Featured Collections */}
+          <View style={styles.featuredSection}>
+            <Text style={styles.featuredTitle}>Featured Collections</Text>
+          </View>
+
+        </ScrollView>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <View style={styles.footerLeft}>
+            <Ionicons name="bag-handle-outline" size={20} color={colors.white} style={{marginRight: 8}} />
+            <Text style={styles.footerBrand}>ZARR</Text>
+          </View>
+          <View style={styles.footerRight}>
+            <View style={styles.flagIcon}>
+              <View style={styles.flagStar} />
+            </View>
+            <Text style={styles.footerLang}>EN</Text>
+          </View>
+        </View>
+      </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.white,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.white,
   },
-  closeRow: {
-    alignItems: 'flex-end',
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
-    paddingRight: spacing.md,
-    paddingBottom: spacing.sm,
+    paddingBottom: spacing.md,
+  },
+  headerLeftSpacer: {
+    width: 28, // Matches close icon size for centering
+  },
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  logoIcon: {
+    color: '#D4AF37',
+    fontSize: 20,
+    fontStyle: 'italic',
+    fontWeight: '800',
+    marginRight: 4,
+    letterSpacing: -1,
+  },
+  logoText: {
+    fontSize: 20,
+    fontWeight: '400',
+    letterSpacing: 2,
+    color: colors.black,
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
   tabsContainer: {
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
-    gap: spacing.xl,
+    gap: spacing.lg,
   },
   tab: {
     alignItems: 'center',
-    paddingBottom: spacing.xs,
+    paddingTop: spacing.sm,
   },
   tabText: {
-    ...typography.body,
-    color: colors.textSecondary,
-    fontSize: 14,
+    ...typography.bodyBold,
+    color: '#666666',
+    fontSize: 15,
+    marginBottom: 10,
   },
   tabTextActive: {
-    ...typography.bodyBold,
-    color: colors.text,
+    color: colors.black,
+    fontWeight: '700',
+  },
+  tabTextSale: {
+    color: '#C49B28', // Darker yellow/gold for the text
   },
   tabUnderline: {
-    marginTop: 4,
     width: '100%',
     height: 2,
-    backgroundColor: colors.primary,
-    borderRadius: 1,
+    backgroundColor: colors.black,
+  },
+  tabUnderlineHidden: {
+    width: '100%',
+    height: 2,
+    backgroundColor: 'transparent',
+  },
+  tabBorderBottom: {
+    height: 1,
+    backgroundColor: '#EEEEEE',
+    width: '100%',
   },
   gridContent: {
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xxxl,
-  },
-  row: {
+    paddingTop: spacing.lg,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    marginBottom: CARD_GAP,
+    paddingBottom: spacing.lg,
   },
   subcategoryCard: {
     width: CARD_WIDTH,
-    backgroundColor: colors.backgroundSecondary,
-    borderRadius: 8,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.sm,
+    backgroundColor: '#F5F5F5',
+    borderRadius: 6,
+    paddingVertical: 16,
+    marginBottom: CARD_GAP,
     alignItems: 'center',
     justifyContent: 'center',
   },
   subcategoryText: {
-    ...typography.caption,
-    color: colors.text,
+    ...typography.bodyBold,
+    color: colors.black,
     textAlign: 'center',
+    fontSize: 13,
+  },
+  separator: {
+    height: 1,
+    backgroundColor: '#EEEEEE',
+    marginHorizontal: spacing.md,
+    marginVertical: spacing.md,
+  },
+  featuredSection: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xxxl,
+    alignItems: 'center',
+  },
+  featuredTitle: {
+    ...typography.h3,
+    color: colors.black,
+    marginTop: spacing.sm,
+  },
+  footer: {
+    backgroundColor: '#1A1A1A',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 16,
+  },
+  footerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  footerBrand: {
+    color: colors.white,
+    fontSize: 16,
+    fontWeight: '500',
+    letterSpacing: 1,
+  },
+  footerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#333333',
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#444444',
+  },
+  flagIcon: {
+    width: 16,
+    height: 12,
+    backgroundColor: '#006600', // Pak green
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  flagStar: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.white,
+  },
+  footerLang: {
+    color: colors.white,
+    fontSize: 12,
+    fontWeight: '600',
+    marginLeft: 6,
   },
 });
 
